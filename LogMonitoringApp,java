@@ -1,0 +1,62 @@
+import java.util.*;
+
+class LogEntry {
+    String level;
+    String message;
+    long timestamp;
+
+    LogEntry(String level, String message) {
+        this.level = level;
+        this.message = message;
+        this.timestamp = System.currentTimeMillis();
+    }
+}
+
+class LogMonitor {
+
+    private List<LogEntry> logs = new ArrayList<>();
+    private Map<String, Integer> errorCount = new HashMap<>();
+    private static final int ALERT_THRESHOLD = 3;
+
+    public void addLog(String level, String message) {
+        LogEntry entry = new LogEntry(level, message);
+        logs.add(entry);
+
+        if (level.equalsIgnoreCase("ERROR")) {
+            errorCount.put(
+                message,
+                errorCount.getOrDefault(message, 0) + 1
+            );
+
+            if (errorCount.get(message) >= ALERT_THRESHOLD) {
+                generateAlert(message);
+            }
+        }
+    }
+
+    private void generateAlert(String message) {
+        System.out.println("🚨 ALERT: Repeated ERROR detected -> " + message);
+    }
+
+    public void showSummary() {
+        System.out.println("\nLog Summary:");
+        for (LogEntry log : logs) {
+            System.out.println(log.level + " | " + log.message);
+        }
+    }
+}
+
+public class LogMonitoringApp {
+    public static void main(String[] args) {
+
+        LogMonitor monitor = new LogMonitor();
+
+        monitor.addLog("INFO", "Application started");
+        monitor.addLog("ERROR", "Database connection failed");
+        monitor.addLog("ERROR", "Database connection failed");
+        monitor.addLog("WARNING", "High memory usage");
+        monitor.addLog("ERROR", "Database connection failed");
+
+        monitor.showSummary();
+    }
+}
